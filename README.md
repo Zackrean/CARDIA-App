@@ -1,6 +1,6 @@
 # CARDIA
 
-**Cardiac Arrhythmia Recognition through Deterministic Input Automata**
+**Cardiac Activity Recognition through Deterministic Input Automata**
 
 An educational ECG event sequence detector using finite automata. CARDIA reads
 heartbeats as N/S/V/F/Q symbols from the MIT-BIH Arrhythmia Database and detects
