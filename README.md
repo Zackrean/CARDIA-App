@@ -74,6 +74,8 @@ The paced records (102, 104, 107, 217) are excluded, which leaves 44 records.
 
 ## Team
 
+**Group 4** · BSCS 3-5
+
 - Brillo, Gabriel Benedict T.
 - Mentes, Matthew Sean Cody C.
 - Santiago, Rosmel N.
