@@ -142,6 +142,7 @@ export default function Records() {
                 <Text style={{
                   color: 'green',
                   fontWeight: '700',
+                  fontSize: s(15),
                   marginHorizontal: s(8)
                 }}>
                   Excluded
