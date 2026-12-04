@@ -1,8 +1,8 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Screen } from '../components/ui';
-import { BeatStrip } from '../components/BeatStrip';
-import { C, useScale } from '../constants/theme';
+import { Screen } from '../../components/ui';
+import { BeatStrip } from '../../components/BeatStrip';
+import { C, useScale } from '../../constants/theme';
 
 const MACHINES = [
   { name: 'M1 · Burst detector', type: 'Mealy machine', states: 4, seq: 'VVV', note: 'Outputs single PVC, couplet, or run' },

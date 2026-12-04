@@ -2,10 +2,10 @@
 import React, { useEffect, useState } from 'react';
 import { Alert, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Screen, Btn } from '../components/ui';
-import { C, useScale } from '../constants/theme';
-import { detect, getRecords } from '../api/client';
-import { useApp } from '../state/AppContext';
+import { Screen, Btn } from '../../components/ui';
+import { C, useScale } from '../../constants/theme';
+import { detect, getRecords } from '../../api/client';
+import { useApp } from '../../state/AppContext';
 
 export default function Records() {
   const s = useScale();

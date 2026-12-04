@@ -1,4 +1,4 @@
-export const API_URL = 'http://192.168.68.114:8000'; // Replace with your laptop's wifi ipv4 address
+export const API_URL = 'http://192.168.254.105:8000'; // This laptop's current Wi-Fi IPv4 address
 
 export const USE_MOCK = false;
 

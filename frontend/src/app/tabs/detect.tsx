@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Screen, Btn } from '../components/ui';
-import { Beat } from '../components/Beat';
-import { BeatStrip } from '../components/BeatStrip';
-import { C, useScale } from '../constants/theme';
-import { beatsFor, detect } from '../api/client';
-import { USE_MOCK } from '../constants/config';
-import { useApp } from '../state/AppContext';
-import { Sym } from '../types/formats';
+import { Screen, Btn } from '../../components/ui';
+import { Beat } from '../../components/Beat';
+import { BeatStrip } from '../../components/BeatStrip';
+import { C, useScale } from '../../constants/theme';
+import { beatsFor, detect } from '../../api/client';
+import { USE_MOCK } from '../../constants/config';
+import { useApp } from '../../state/AppContext';
+import { Sym } from '../../types/formats';
 
 const KEYS: Sym[] = ['N', 'S', 'V', 'F', 'Q'];
 const EXAMPLES: [string, string][] = [
@@ -29,7 +29,7 @@ export default function Detect() {
     try {
       const q = { beats: beatsFor(seq) };
       setResult(await detect(q), q);
-      router.push('/results');
+      router.replace('/tabs');
     } catch (e: any) {
       Alert.alert('Could not detect', e.message);
     } finally {
