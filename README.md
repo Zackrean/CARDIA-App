@@ -10,7 +10,7 @@ single PVCs, couplets, runs, bigeminy, and trigeminy.
 > tool and does not replace a cardiologist.
 
 **ECG Event Sequence Detector Using Finite Automata, with a Mobile Application**
-COSC 302 – Automata and Language Theory
+COSC 302 – Automata and Language Theory · Group 4
 Polytechnic University of the Philippines – Sta. Mesa, A.Y. 2026-2027
 BSCS 3-5 · Instructor: Prof. Ria A. Sagum
 
@@ -29,24 +29,35 @@ A sequence of only N beats keeps every machine in its start state and reports no
 pattern. The program stops when the input ends, and M1 reports any pending burst
 at that point.
 
+## App screens
+
+Home · Detect · Results · Step through · Machines · Records
+
+The Step through screen shows how M1, M2, and M3 change state on each beat. In the
+app, beats are shown as shapes: a green circle for N, a red starburst for V, and
+grey outlines for S, F, and Q.
+
 ## Tech stack
 
-- **Backend:** Python, FastAPI, wfdb
-- **Mobile app:** Expo (React Native), TypeScript
-- **Diagrams:** JFLAP
-- **Evaluation:** Python, matplotlib
+| Part | Language | Framework / tools |
+|---|---|---|
+| Mobile app | TypeScript | React Native with Expo (Expo Router), react-native-svg |
+| Backend | Python | FastAPI, wfdb |
+| Evaluation | Python | pytest, matplotlib |
+| Diagrams | | JFLAP |
 
-## Run the backend
+## Folders
 
-```bash
-cd backend
-python -m venv venv
-venv\Scripts\activate        # Windows
-pip install -r requirements.txt
-uvicorn app.main:app --reload --host 0.0.0.0
+```
+backend/    Python engine, API, data prep, evaluation, tests
+frontend/   Expo mobile app (code is in frontend/src)
+docs/       Diagrams, paper drafts, screenshots
 ```
 
-## Run the app
+## Run the app (frontend)
+
+Requires Node.js and the **Expo Go** app on your phone (same wifi as your laptop),
+or an Android emulator.
 
 ```bash
 cd frontend
@@ -54,23 +65,81 @@ npm install
 npx expo start
 ```
 
-Set the backend address in `frontend/constants/config.ts`. Use your laptop's
-local IP, not `localhost`, and keep the phone and laptop on the same wifi.
+Scan the QR code with Expo Go, or press `a` to open the Android emulator. If the
+QR code will not connect, use `npx expo start --tunnel`.
 
-## Folders
+### Backend connection
 
-| Folder | What's inside |
+The app currently uses the real backend. Set the backend computer's reachable
+IPv4 address in `frontend/src/constants/config.ts`; do not use `localhost` when
+opening the app on a phone.
+
+For sample data during frontend-only work, set `USE_MOCK = true`.
+
+## Run the backend
+
+Requires Python 3.10 or newer.
+
+```bash
+cd backend
+python -m venv venv
+.\venv\Scripts\activate        # Windows
+pip install -r requirements.txt
+pytest                         # all tests should pass
+uvicorn app.main:app --reload --host 0.0.0.0
+```
+
+Open `http://127.0.0.1:8000/docs` to try the API in the browser.
+
+### Load the MIT-BIH data (once)
+
+```bash
+python -m data_prep.prepare_mitbih
+```
+
+### Evaluation
+
+```bash
+python -m evaluation.evaluate
+```
+
+The evaluator writes `evaluation/output/evaluation_report.json`,
+`evaluation/output/evaluation_records.csv`, and
+`evaluation/output/runtime_plot.png`. Run data preparation again after changes
+to annotation extraction so records include rhythm episode labels for bigeminy,
+trigeminy, and ventricular tachycardia. The evaluator reports sensitivity and
+precision only when all 44 records have checked rhythm annotations; missing
+annotations are reported as unavailable rather than treated as zero detections.
+
+## API
+
+When the backend is running locally, open the interactive API docs at
+[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs). The API base URL is
+`http://127.0.0.1:8000`.
+
+| Endpoint | What it does |
 |---|---|
-| `backend/` | Python engine, API, data prep, evaluation, tests |
-| `frontend/` | Expo mobile app |
-| `docs/` | Diagrams, paper drafts, screenshots |
-| `shared/` | `formats.md`, the backend and frontend data contract |
+| `GET /records` | Lists the available records |
+| `POST /detect` | Returns detections and counts for a beat string or a record |
+| `POST /trace` | Returns the state of each machine after every beat |
+
+Request and response types are defined in `backend/app/models.py` and
+`frontend/src/types/formats.ts`.
 
 ## Data
 
 Beat annotations come from the
 [MIT-BIH Arrhythmia Database](https://physionet.org/content/mitdb/) on PhysioNet.
 The paced records (102, 104, 107, 217) are excluded, which leaves 44 records.
+
+## Troubleshooting
+
+- **`npm` is blocked in PowerShell:** run
+  `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, then reopen the terminal.
+- **`npx expo start` says package.json does not exist:** you are not inside the
+  `frontend` folder.
+- **Phone cannot reach the backend:** use the laptop's IP address instead of
+  `localhost`, keep both on the same wifi, and start the server with `--host 0.0.0.0`.
 
 ## Team
 
