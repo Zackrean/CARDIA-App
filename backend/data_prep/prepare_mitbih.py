@@ -1,10 +1,13 @@
 import json
+import argparse
 from pathlib import Path
 import sys
 import wfdb
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 from app.loader import DATA_DIR, MITBIH_RECORDS
+
+RHYTHM_CODES = {"(B", "(T", "(VT"}
 
 # Table 2: AAMI EC57 Beat Symbol Mapping
 BEAT_MAP = {
@@ -16,8 +19,8 @@ BEAT_MAP = {
 }
 
 
-def prepare_all() -> None:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
+def prepare_all(output_dir: Path = DATA_DIR) -> None:
+    output_dir.mkdir(parents=True, exist_ok=True)
     for rec_id in MITBIH_RECORDS:
         print(f"Preparing MIT-BIH record {rec_id}...")
         ann = wfdb.rdann(rec_id, "atr", pn_dir="mitdb")
@@ -29,15 +32,19 @@ def prepare_all() -> None:
         rhythm_start_beat = 1
 
         for sym, sample, aux in zip(ann.symbol, ann.sample, ann.aux_note):
-            note = aux.strip() if aux else ""
+            if isinstance(aux, bytes):
+                note = aux.decode("ascii", errors="ignore")
+            else:
+                note = aux if aux else ""
+            note = note.replace("\x00", "").strip()
             if note.startswith("("):
-                if active_rhythm in {"(B", "(T"}:
+                if active_rhythm in RHYTHM_CODES:
                     rhythm_episodes.append({
                         "rhythm": active_rhythm,
                         "startBeat": rhythm_start_beat,
                         "endBeat": max(rhythm_start_beat, len(beats)),
                     })
-                active_rhythm = note
+                active_rhythm = note.split()[0]
                 rhythm_start_beat = len(beats) + 1
 
             mapped = BEAT_MAP.get(sym)
@@ -45,7 +52,7 @@ def prepare_all() -> None:
                 beats.append(mapped)
                 samples.append(int(sample))
 
-        if active_rhythm in {"(B", "(T"} and len(beats) >= rhythm_start_beat:
+        if active_rhythm in RHYTHM_CODES and len(beats) >= rhythm_start_beat:
             rhythm_episodes.append({
                 "rhythm": active_rhythm,
                 "startBeat": rhythm_start_beat,
@@ -59,11 +66,14 @@ def prepare_all() -> None:
             "beats": "".join(beats),
             "samples": samples,
             "rhythmEpisodes": rhythm_episodes,
+            "rhythmAnnotationsAvailable": True,
         }
-        (DATA_DIR / f"{rec_id}.json").write_text(json.dumps(out), encoding="utf-8")
+        (output_dir / f"{rec_id}.json").write_text(json.dumps(out), encoding="utf-8")
 
-    print("Done! Prepared all 44 records in backend/data/.")
+    print(f"Done! Prepared all 44 records in {output_dir}.")
 
 
 if __name__ == "__main__":
-    prepare_all()
+    parser = argparse.ArgumentParser(description="Prepare annotated MIT-BIH records for CARDIA.")
+    parser.add_argument("--output-dir", type=Path, default=DATA_DIR)
+    prepare_all(parser.parse_args().output_dir)

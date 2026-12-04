@@ -12,10 +12,53 @@ from app.automata import (
 )
 
 
-def test_all_90_transitions_defined():
-    assert len(M1_TRANSITIONS) == 20
-    assert len(M2_TRANSITIONS) == 30
-    assert len(M3_TRANSITIONS) == 40
+def test_all_90_transitions_match_proposal_tables():
+    symbols = ("N", "V", "S", "F", "Q")
+    expected_m1_rows = {
+        "q0": [("q0", "none"), ("q1", "none"), ("q0", "none"), ("q0", "none"), ("q0", "none")],
+        "q1": [("q0", "SINGLE_PVC"), ("q2", "none"), ("q0", "SINGLE_PVC"), ("q0", "SINGLE_PVC"), ("q0", "SINGLE_PVC")],
+        "q2": [("q0", "COUPLET"), ("q3", "none"), ("q0", "COUPLET"), ("q0", "COUPLET"), ("q0", "COUPLET")],
+        "q3": [("q0", "RUN"), ("q3", "none"), ("q0", "RUN"), ("q0", "RUN"), ("q0", "RUN")],
+    }
+    expected_m2_rows = {
+        "b0": ["b0", "b1", "b0", "b0", "b0"],
+        "b1": ["b2", "b1", "b0", "b0", "b0"],
+        "b2": ["b0", "b3", "b0", "b0", "b0"],
+        "b3": ["b4", "b1", "b0", "b0", "b0"],
+        "b4": ["b0", "b5", "b0", "b0", "b0"],
+        "b5": ["b4", "b1", "b0", "b0", "b0"],
+    }
+    expected_m3_rows = {
+        "t0": ["t0", "t1", "t0", "t0", "t0"],
+        "t1": ["t2", "t1", "t0", "t0", "t0"],
+        "t2": ["t3", "t1", "t0", "t0", "t0"],
+        "t3": ["t0", "t4", "t0", "t0", "t0"],
+        "t4": ["t5", "t1", "t0", "t0", "t0"],
+        "t5": ["t6", "t1", "t0", "t0", "t0"],
+        "t6": ["t0", "t7", "t0", "t0", "t0"],
+        "t7": ["t5", "t1", "t0", "t0", "t0"],
+    }
+
+    expected_m1 = {
+        (state, symbol): output
+        for state, row in expected_m1_rows.items()
+        for symbol, output in zip(symbols, row)
+    }
+    expected_m2 = {
+        (state, symbol): target
+        for state, row in expected_m2_rows.items()
+        for symbol, target in zip(symbols, row)
+    }
+    expected_m3 = {
+        (state, symbol): target
+        for state, row in expected_m3_rows.items()
+        for symbol, target in zip(symbols, row)
+    }
+
+    assert len(expected_m1) + len(expected_m2) + len(expected_m3) == 90
+    assert M1_TRANSITIONS == expected_m1
+    assert M2_TRANSITIONS == expected_m2
+    assert M3_TRANSITIONS == expected_m3
 
 
 def test_proposal_sequences():
