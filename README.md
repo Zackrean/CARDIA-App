@@ -10,8 +10,7 @@ single PVCs, couplets, runs, bigeminy, and trigeminy.
 > tool and does not replace a cardiologist.
 
 **ECG Event Sequence Detector Using Finite Automata, with a Mobile Application**
-COSC 302 – Automata and Language Theory · Group 4
-Polytechnic University of the Philippines – Sta. Mesa, A.Y. 2026-2027
+COSC 302 – Automata and Language Theory · Polytechnic University of the Philippines – Sta. Mesa, A.Y. 2026-2027
 BSCS 3-5 · Instructor: Prof. Ria A. Sagum
 
 ## How it works
